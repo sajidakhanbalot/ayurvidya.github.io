@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AyurVidya — Encyclopedia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF8F6;
+    --surface: #FFFFFF;
+    --text-primary: #1C1C1C;
+    --text-secondary: #6B6B6B;
+    --text-label: #2E2E2E;
+    --pill-bg: #EFEAE6;
+    --pill-text: #3A3A3A;
+    --pill-highlight-bg: #2D4A2D;
+    --pill-highlight-text: #FFFFFF;
+    --nav-bg: #2D3B2D;
+    --nav-text: #E8E4DC;
+    --accent: #4A6741;
+    --border: #E8E2DC;
+    --dosha-kapha: #4A6741;
+    --dosha-pitta: #8B4513;
+    --dosha-vata: #2C4A6B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--nav-bg);
+    padding: 0 32px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--nav-text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .nav-logo svg { opacity: 0.9; }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: rgba(232,228,220,0.7);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+
+  .nav-links a.active,
+  .nav-links a:hover { color: var(--nav-text); }
+
+  .nav-lang {
+    color: rgba(232,228,220,0.6);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(232,228,220,0.25);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* ENCYCLOPEDIA PAGE */
+  #page-encyclopedia {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 40px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 13px 44px 13px 44px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text-primary);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(74,103,65,0.08);
+  }
+
+  .search-input::placeholder { color: #A8A09A; }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #A8A09A;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #A8A09A;
+    cursor: pointer;
+    font-size: 18px;
+    display: none;
+    background: none;
+    border: none;
+    line-height: 1;
+  }
+
+  .search-clear.visible { display: block; }
+
+  /* SECTION HEADING */
+  .section-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  /* PLANT GRID */
+  .plant-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .plant-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  }
+
+  /* PLANT CARD */
+  .plant-card {
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .plant-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+
+  .card-img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+    background: #D4CFCA;
+  }
+
+  .card-img-placeholder {
+    width: 100%;
+    height: 130px;
+    background: linear-gradient(135deg, #C8D5C0, #A8B89E);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  .card-body { padding: 12px 14px 14px; }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1px;
+    line-height: 1.2;
+  }
+
+  .card-latin {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 9px;
+    font-weight: 300;
+  }
+
+  .card-doshas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .dosha-pill {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0.01em;
+  }
+
+  .dosha-kapha { background: rgba(74,103,65,0.12); color: var(--dosha-kapha); }
+  .dosha-pitta { background: rgba(139,69,19,0.1); color: var(--dosha-pitta); }
+  .dosha-vata  { background: rgba(44,74,107,0.1); color: var(--dosha-vata);  }
+
+  .card-row {
+    margin-bottom: 5px;
+  }
+
+  .card-label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .card-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .card-pill {
+    font-size: 10px;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 400;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .card-pill.highlighted {
+    background: var(--pill-highlight-bg);
+    color: var(--pill-highlight-text);
+    font-weight: 500;
+  }
+
+  .card-explore {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    grid-column: 1 / -1;
+  }
+
+  /* DETAIL PAGE */
+  #page-detail {
+    display: none;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 24px 24px 80px;
+  }
+
+  .detail-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    width: fit-content;
+    transition: color 0.2s;
+  }
+
+  .detail-back:hover { color: var(--text-primary); }
+
+  .detail-img {
+    width: 100%;
+    height: 140px;
+    border-radius: 16px;
+    object-fit: cover;
+    margin-bottom: 20px;
+    display: block;
+    background: linear-gradient(135deg, #C8D5C0, #A8B89E);
+  }
+
+  .detail-img-placeholder {
+    width: 100%;
+    height: 140px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #C8D5C0, #9EAF94);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+
+  .detail-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+
+  .detail-latin {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .detail-doshas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .detail-dosha-pill {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 20px;
+  }
+
+  .detail-dosha-kapha { background: rgba(74,103,65,0.12); color: var(--dosha-kapha); }
+  .detail-dosha-pitta { background: rgba(139,69,19,0.1); color: var(--dosha-pitta); }
+  .detail-dosha-vata  { background: rgba(44,74,107,0.1); color: var(--dosha-vata); }
+
+  .detail-section-title {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--text-label);
+    text-transform: uppercase;
+    margin-top: 12px;
+    margin-bottom: 12px;
+  }
+
+  .detail-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .detail-pill {
+    font-size: 15px;
+    font-weight: 400;
+    padding: 6px 12px;
+    border-radius: 16px;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('encyclopedia')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C8.5 2 6 4.5 6 8c0 4.5 6 14 6 14s6-9.5 6-14c0-3.5-2.5-6-6-6z"/><circle cx="12" cy="8" r="2"/></svg>
+    AyurVidya
+  </div>
+  <div class="nav-links">
+    <a onclick="showPage('encyclopedia')" id="nav-encyclopedia">Home</a>
+    <a onclick="showPage('encyclopedia')" class="active" id="nav-enc">Encyclopedia</a>
+    <a href="#">Guided Tours</a>
+    <a href="#">Dashboard</a>
+    <span class="nav-lang">EN</span>
+  </div>
+</nav>
+
+<!-- ENCYCLOPEDIA PAGE -->
+<div id="page-encyclopedia">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input
+      class="search-input"
+      id="searchInput"
+      type="text"
+      placeholder="Search for a plant, disease (e.g., Jvara, Kasa)..."
+      oninput="handleSearch(this.value)"
+    />
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">×</button>
+  </div>
+
+  <div class="section-heading" id="sectionHeading">Dravya</div>
+  <div class="plant-grid" id="plantGrid"></div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div id="page-detail">
+  <div class="detail-back" onclick="showPage('encyclopedia')">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Dravya
+  </div>
+  <div id="detailContent"></div>
+</div>
+
+<script>
+const PLANTS = [
+  {
+    id: 1,
+    name: "Manjishtha",
+    latin: "Rubia cordifolia",
+    emoji: "🌸",
+    dosha: ["Kapha", "Pitta"],
+    rasa: ["madhura", "tikta", "kasaya"],
+    guna: ["guru"],
+    virya: ["ushna"],
+    karma: ["Krimighna", "Svarya", "Vṛṣya", "Kuṣṭha ghna", "Varnya", "Stambhana", "Grahi", "Vishaghna", "Shothaghna", "Vedanasthapana"],
+    roga: ["Yoni roga", "Aksi roga", "Slesmaja sotha", "Kustha", "Prameha", "Raktapitta", "Vrana", "Amavata"]
+  },
+  {
+    id: 2,
+    name: "Draksha",
+    latin: "Vitis vinifera",
+    emoji: "🍇",
+    dosha: ["Vata", "Pitta"],
+    rasa: ["madhura"],
+    guna: ["snigdha", "guru"],
+    virya: ["sita"],
+    karma: ["Caksusya", "Vrsya", "Brimhana", "Balya", "Rasayana"],
+    roga: ["Trsa", "Jvara", "Kasa", "Svasa", "Daha", "Raktapitta", "Arsa", "Hrdroga"]
+  },
+  {
+    id: 3,
+    name: "Guduchi",
+    latin: "Tinospora cordifolia",
+    emoji: "🌿",
+    dosha: ["Tridosha"],
+    rasa: ["tikta", "kasaya"],
+    guna: ["guru", "snigdha"],
+    virya: ["ushna"],
+    karma: ["Balya", "Dipana", "Rasayana", "Medhya"],
+    roga: ["Jvara", "Kustha", "Pandu", "Prameha", "Krimi", "Vatarakta"]
+  },
+  {
+    id: 4,
+    name: "Yasthimadhu",
+    latin: "Glycyrrhiza glabra",
+    emoji: "🌾",
+    dosha: ["Vata", "Pitta"],
+    rasa: ["madhura"],
+    guna: ["guru", "snigdha"],
+    virya: ["sita"],
+    karma: ["Kasa", "Svasahara", "Valisthapana", "Vrsya", "Medhya"],
+    roga: ["Kasa", "Svasa", "Ksaya", "Vrana", "Netraroga"]
+  },
+  {
+    id: 5,
+    name: "Salaparni",
+    latin: "Desmodium gangeticum",
+    emoji: "🌱",
+    dosha: ["Tridosha"],
+    rasa: ["madhura", "tikta"],
+    guna: ["guru", "snigdha"],
+    virya: ["ushna"],
+    karma: ["Angamarda prashamana", "Balya", "Sothahara"],
+    roga: ["Jvara", "Svasa", "Aksara", "Chhardi", "Krimi"]
+  },
+  {
+    id: 6,
+    name: "Bala",
+    latin: "Sida cordifolia",
+    emoji: "🌼",
+    dosha: ["Vata", "Pitta"],
+    rasa: ["madhura"],
+    guna: ["snigdha", "picchila"],
+    virya: ["sita"],
+    karma: ["Balya", "Brimhana", "Vatashamana"],
+    roga: ["Vatarakta", "Raktapitta", "Kasa", "Daurbalya", "Krcchra"]
+  },
+  {
+    id: 7,
+    name: "Rasna",
+    latin: "Pluchea lanceolata",
+    emoji: "🍃",
+    dosha: ["Kapha", "Vata"],
+    rasa: ["tikta", "madhura"],
+    guna: ["laghu", "snigdha"],
+    virya: ["ushna"],
+    karma: ["Amapacana", "Sothahara", "Vedanasthapana"],
+    roga: ["Sotha", "Vatasotha", "Valadhi", "Jvara"]
+  },
+  {
+    id: 8,
+    name: "Haritaki",
+    latin: "Terminalia chebula",
+    emoji: "🫒",
+    dosha: ["Tridosha"],
+    rasa: ["madhura", "amla", "lavana", "katu", "tikta", "kasaya"],
+    guna: ["laghu", "ruksa"],
+    virya: ["ushna"],
+    karma: ["Anulomana", "Rasayana", "Medhya", "Caksusya"],
+    roga: ["Kasa", "Svasa", "Arsa", "Grahani", "Prameha", "Krimi", "Kustha"]
+  },
+  {
+    id: 9,
+    name: "Amalaki",
+    latin: "Phyllanthus emblica",
+    emoji: "🟢",
+    dosha: ["Pitta"],
+    rasa: ["madhura", "amla", "kasaya"],
+    guna: ["laghu", "ruksa"],
+    virya: ["sita"],
+    karma: ["Rasayana", "Vrsya", "Caksusya", "Medhya"],
+    roga: ["Raktapitta", "Daha", "Prameha", "Kustha", "Pandu"]
+  }
+];
+
+let currentQuery = "";
+
+function getDoshaClass(d) {
+  if (d === "Kapha") return "dosha-kapha";
+  if (d === "Pitta") return "dosha-pitta";
+  return "dosha-vata";
+}
+
+function getDetailDoshaClass(d) {
+  if (d === "Kapha") return "detail-dosha-kapha";
+  if (d === "Pitta") return "detail-dosha-pitta";
+  return "detail-dosha-vata";
+}
+
+function normalizeDoshas(doshas) {
+  // "Tridosha" expands to all three for display
+  if (doshas.includes("Tridosha")) return ["Vata", "Pitta", "Kapha"];
+  return doshas;
+}
+
+function getSearchTerms(query) {
+  return query.trim().toLowerCase().split(/[\s,]+/).filter(Boolean);
+}
+
+function plantMatchesSearch(plant, terms) {
+  if (!terms.length) return true;
+  const allText = [
+    plant.name,
+    plant.latin,
+    ...plant.roga,
+    ...plant.karma,
+    ...plant.rasa,
+    ...plant.dosha
+  ].join(" ").toLowerCase();
+  return terms.every(t => allText.includes(t));
+}
+
+function getMatchingRoga(plant, terms) {
+  if (!terms.length) return new Set();
+  const matched = new Set();
+  plant.roga.forEach(r => {
+    if (terms.some(t => r.toLowerCase().includes(t))) {
+      matched.add(r);
+    }
+  });
+  return matched;
+}
+
+function renderGrid(query) {
+  const grid = document.getElementById("plantGrid");
+  const heading = document.getElementById("sectionHeading");
+  const terms = getSearchTerms(query);
+  const filtered = PLANTS.filter(p => plantMatchesSearch(p, terms));
+
+  heading.textContent = query.trim() ? `${filtered.length} plant${filtered.length !== 1 ? 's' : ''} found` : "Dravya";
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="no-results">No plants found for "${query}"</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(plant => {
+    const doshas = normalizeDoshas(plant.dosha);
+    const matchedRoga = getMatchingRoga(plant, terms);
+    const rogaToShow = plant.roga.slice(0, 4);
+    const extra = plant.roga.length - 4;
+
+    const doshaPills = doshas.map(d =>
+      `<span class="dosha-pill ${getDoshaClass(d)}">${d.charAt(0)} ~ ${d}</span>`
+    ).join('');
+
+    const rogaPills = rogaToShow.map(r => {
+      const hl = matchedRoga.has(r) ? ' highlighted' : '';
+      return `<span class="card-pill${hl}">${r}</span>`;
+    }).join('') + (extra > 0 ? `<span class="card-pill">+${extra}</span>` : '');
+
+    const rasaShort = plant.rasa.slice(0, 3).map(r => `<span class="card-pill">${r}</span>`).join('');
+    const karmaShort = plant.karma.slice(0, 3).map(k => `<span class="card-pill">${k}</span>`).join('')
+      + (plant.karma.length > 3 ? `<span class="card-pill">+${plant.karma.length - 3}</span>` : '');
+
+    return `
+    <div class="plant-card" onclick="showDetail(${plant.id})">
+      <div class="card-img-placeholder">${plant.emoji}</div>
+      <div class="card-body">
+        <div class="card-name">${plant.name}</div>
+        <div class="card-latin">${plant.latin}</div>
+        <div class="card-doshas">${doshaPills}</div>
+        <div class="card-row">
+          <div class="card-label">Rasa</div>
+          <div class="card-pills">${rasaShort}</div>
+        </div>
+        <div class="card-row">
+          <div class="card-label">Karma</div>
+          <div class="card-pills">${karmaShort}</div>
+        </div>
+        <div class="card-row">
+          <div class="card-label">Roga</div>
+          <div class="card-pills">${rogaPills}</div>
+        </div>
+        <div class="card-explore">Explore ›</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function handleSearch(val) {
+  currentQuery = val;
+  const clearBtn = document.getElementById("searchClear");
+  clearBtn.classList.toggle("visible", val.length > 0);
+  renderGrid(val);
+}
+
+function clearSearch() {
+  const input = document.getElementById("searchInput");
+  input.value = "";
+  handleSearch("");
+  input.focus();
+}
+
+function showDetail(id) {
+  const plant = PLANTS.find(p => p.id === id);
+  if (!plant) return;
+  const doshas = normalizeDoshas(plant.dosha);
+
+  const doshaPills = doshas.map(d =>
+    `<span class="detail-dosha-pill ${getDetailDoshaClass(d)}">${d.charAt(0)} ~ ${d}</span>`
+  ).join('');
+
+  const renderDetailPills = (arr) =>
+    arr.map(a => `<span class="detail-pill">${a}</span>`).join('');
+
+  const extra = plant.karma.length - 4;
+  const karmaDisplay = plant.karma.slice(0, 4).map(k => `<span class="detail-pill">${k}</span>`).join('')
+    + (extra > 0 ? `<span class="detail-pill">+${extra}</span>` : '');
+
+  document.getElementById("detailContent").innerHTML = `
+    <div class="detail-img-placeholder">${plant.emoji}</div>
+    <div class="detail-name">${plant.name}</div>
+    <div class="detail-latin">${plant.latin}</div>
+    <div class="detail-doshas">${doshaPills}</div>
+
+    <div class="detail-section-title">Rasa</div>
+    <div class="detail-pills">${renderDetailPills(plant.rasa)}</div>
+
+    <div class="detail-section-title">Guna</div>
+    <div class="detail-pills">${renderDetailPills(plant.guna)}</div>
+
+    <div class="detail-section-title">Virya</div>
+    <div class="detail-pills">${renderDetailPills(plant.virya)}</div>
+
+    <div class="detail-section-title">Karma</div>
+    <div class="detail-pills">${karmaDisplay}</div>
+
+    <div class="detail-section-title">Roga</div>
+    <div class="detail-pills">${renderDetailPills(plant.roga)}</div>
+  `;
+
+  showPage('detail');
+  window.scrollTo(0, 0);
+}
+
+function showPage(name) {
+  document.getElementById('page-encyclopedia').style.display = name === 'encyclopedia' ? 'block' : 'none';
+  document.getElementById('page-detail').style.display = name === 'detail' ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+
+// Initial render
+renderGrid("");
+</script>
+</body>
+</html>
